@@ -1,5 +1,7 @@
 <?php
 
+namespace Happenv\FilamentUserProfile\Tests;
+
 use Filament\Facades\Filament;
 use Filament\Panel;
 use Happenv\FilamentUserProfile\Livewire\PersonalInfo;

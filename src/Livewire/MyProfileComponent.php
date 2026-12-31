@@ -10,6 +10,7 @@ use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentView;
 use Happenv\FilamentUserProfile\UserProfilePlugin;
 use Illuminate\Database\Eloquent\Model;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 abstract class MyProfileComponent extends Component implements HasActions, HasForms
@@ -25,6 +26,7 @@ abstract class MyProfileComponent extends Component implements HasActions, HasFo
 
     public $user;
 
+    #[Locked]
     public $userClass;
 
     public static $sort = 0;

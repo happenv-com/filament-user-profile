@@ -8,6 +8,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Model;
+use Livewire\Attributes\Locked;
 
 class PersonalInfo extends MyProfileComponent
 {
@@ -17,6 +18,7 @@ class PersonalInfo extends MyProfileComponent
 
     public $user;
 
+    #[Locked]
     public $userClass;
 
     protected array $only = ['name', 'email'];

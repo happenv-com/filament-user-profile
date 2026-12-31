@@ -6,6 +6,7 @@ use Filament\Facades\Filament;
 use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Schema;
+use Happenv\FilamentUserProfile\Rules\CurrentPassword;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 
@@ -44,7 +45,7 @@ class UpdatePassword extends MyProfileComponent
                     ->revealable()
                     ->password()
                     ->autocomplete('current-password')
-                    ->currentPassword(guard: Filament::getAuthGuard()),
+                    ->rule(new CurrentPassword(Filament::getAuthGuard())),
                 Forms\Components\TextInput::make('new_password')
                     ->label(__('happenv-filament-user-profile::default.fields.new_password'))
                     ->password()

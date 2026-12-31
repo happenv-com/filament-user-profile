@@ -64,6 +64,7 @@ Gotchas:
 
 - `sanctum_tokens` switches itself on as soon as Sanctum is in `composer.json`, for every user of the panel. If personal tokens are not a product decision, `removeProfileComponent('sanctum_tokens')`.
 - `passkeys` is spatie's implementation (spatie's table and relying party). With Filament's MFA passkeys (`happenv-com/filament-passkeys`, built on `laravel/passkeys`) do not install spatie/laravel-passkeys (the section then disappears by itself), or remove `passkeys` if spatie is installed for another reason: the passkey lives in the `two_factor_auth` section, and the spatie section would register keys the login never reads. Both packages use a `passkeys` table, so their migrations cannot both run.
+- Adding a passkey and creating an API token ask for the current password. Users without a password (passkeys or SSO only) are not asked.
 - `BrowserSessions` uses the application's default guard (`Auth::guard()`), not the panel's. On a panel with a different guard, check it before relying on it.
 - Removing a section only stops this plugin from listing, rendering and registering it. It does not unregister a Livewire name that something else registers: spatie/laravel-passkeys registers its own `passkeys` component regardless.
 
@@ -145,11 +146,13 @@ final class Company extends MyProfileComponent
 
 What the base class gives you and expects:
 
+- `$this->user` must be the signed-in user. Every Livewire update compares the two and answers 403 when they differ; keep any other model in a property of its own.
 - `submit()` validates the form named `form`, keeps only the keys in `$only` (via `getOnly()`), saves them on `$this->user`, sends a success notification and redirects to `getRedirectUrl()` when it returns a URL. Fields outside `$only` are validated but never saved.
 - A changed `email` follows the panel, as on Filament's own profile page: with `->emailChangeVerification()` it is saved only after the link sent to the new address is opened; otherwise a `MustVerifyEmail` user becomes unverified, and with `->emailVerification()` gets a new link. A section that saves the e-mail outside `submit()` has to call `updateUser()` itself.
 - The columns in `$only` must be fillable on the user model, otherwise `update()` drops them silently.
 - Override `sendNotification()` for your own message (the default reuses the personal-info "saved" text), `getRedirectUrl()` to navigate after saving, or `submit()` entirely for anything that is not a plain update of the user (e.g. a related model).
 - `canView()` only decides **visibility**: the page calls it while building its section list (`getRegisteredMyProfileComponents()`). It is not checked when a mounted section re-renders or when `submit()` runs, so it is not an authorization boundary. Repeat the permission check in `mount()` and in `submit()` (or any other mutating action) when it matters. Compute it from the current user; never cache it per class (Octane workers serve many users).
+- A section that asks for the current password should use `->rule(new Happenv\FilamentUserProfile\Rules\CurrentPassword(Filament::getAuthGuard()))` instead of `->currentPassword()`. It allows five attempts per user per minute, counted together with the built-in sections. Add `->required()` too: validation skips the rule for an empty value.
 - Read-only section: set `protected string $view` to your own Blade view (wrap it in `<x-filament::section :aside="true">` to match), leave `$only = []` and do not render a submit button.
 - Sections with actions or tables implement the matching Filament contracts themselves (`HasTable` + `InteractsWithTable`, as `SanctumTokens` does). `HasActions` / `HasForms` are already on the base class.
 
@@ -182,9 +185,11 @@ UserProfilePlugin::make()->avatars()->replaceProfileComponent('personal_info', P
 
 `PersonalInfo` hooks: `getNameComponent()`, `getEmailComponent()` (unique on the user's table, ignoring the current user), `getPersonalDataFormSchema()`, `getAvatarUploadComponent()`, `getAvatarGroupSchema()`.
 
+Changing the e-mail requires the current password: `getCurrentPasswordComponent()` adds the field after the personal fields and shows it only when the e-mail differs from the stored one. Overriding `getPersonalDataFormSchema()` keeps it. Users without a password (for example, SSO only) cannot change their e-mail there; override `getCurrentPasswordComponent()` if your app confirms the change in another way.
+
 ### Avatars
 
-`->avatars()` adds an avatar `FileUpload` bound to `avatar_url`, stored on the `public` disk in `avatars/`, and saves it with the rest. The host still has to:
+`->avatars()` adds an avatar `FileUpload` bound to `avatar_url`, stored on the `public` disk in `avatars/`, and saves it with the rest. It accepts JPEG, PNG, GIF, WebP, AVIF and BMP, not SVG, which can carry scripts. The host still has to:
 
 1. add a nullable `avatar_url` column and make it fillable;
 2. run `php artisan storage:link`;

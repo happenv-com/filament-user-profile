@@ -11,10 +11,11 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Actions as ComponentsActions;
 use Filament\Schemas\Schema;
+use Happenv\FilamentUserProfile\Rules\CurrentPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 
 class BrowserSessions extends MyProfileComponent implements HasForms
 {
@@ -104,10 +105,16 @@ class BrowserSessions extends MyProfileComponent implements HasForms
 
     public static function logoutOtherBrowserSessions(string $password): void
     {
-        if (! Hash::check($password, Auth::user()->getAuthPassword())) {
+        // Checked here and not on the field: the browser can call this method directly.
+        $validator = Validator::make(['password' => $password], ['password' => [
+            'required',
+            new CurrentPassword(incorrectMessage: __('happenv-filament-user-profile::default.profile.browser_sessions.incorrect_password')),
+        ]]);
+
+        if ($validator->fails()) {
             Notification::make()
                 ->danger()
-                ->title(__('happenv-filament-user-profile::default.profile.browser_sessions.incorrect_password'))
+                ->title($validator->errors()->first('password'))
                 ->send();
 
             return;

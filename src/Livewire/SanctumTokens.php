@@ -11,6 +11,7 @@ use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables;
+use Happenv\FilamentUserProfile\Livewire\Concerns\ConfirmsPassword;
 use Happenv\FilamentUserProfile\UserProfilePlugin;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,7 @@ use Laravel\Sanctum\Sanctum;
 
 class SanctumTokens extends MyProfileComponent implements Tables\Contracts\HasTable
 {
+    use ConfirmsPassword;
     use Tables\Concerns\InteractsWithTable;
 
     protected string $view = 'happenv-filament-user-profile::livewire.sanctum-tokens';
@@ -114,13 +116,21 @@ class SanctumTokens extends MyProfileComponent implements Tables\Contracts\HasTa
         ];
     }
 
+    protected function getCreateTokenFormSchema(): array
+    {
+        return [
+            ...$this->getSanctumFormSchema(),
+            $this->getCurrentPasswordComponent(),
+        ];
+    }
+
     protected function getTableHeaderActions(): array
     {
         return [
             Action::make('createToken')
                 ->label(__('happenv-filament-user-profile::default.profile.sanctum.create.submit.label'))
                 ->modalWidth($this->modalWidth)
-                ->schema($this->getSanctumFormSchema())
+                ->schema($this->getCreateTokenFormSchema())
                 ->action(function ($data) {
                     $this->plainTextToken = $this->user->createToken($data['token_name'], isset($data['abilities']) ? array_values($data['abilities']) : ['*'], isset($data['expires_at']) ? Carbon::createFromFormat('Y-m-d', $data['expires_at']) : null)->plainTextToken;
                     Notification::make()

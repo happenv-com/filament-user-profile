@@ -23,6 +23,22 @@
                 @enderror
             </div>
 
+            @if ($mustConfirmPassword)
+                <div class="w-full fi-fo-field">
+                    <x-filament::input.wrapper prefix="{{ __('happenv-filament-user-profile::default.password_confirm.current_password') }}" :valid="! $errors->has('currentPassword')">
+                        <x-filament::input
+                            type="password"
+                            autocomplete="current-password"
+                            wire:model="currentPassword"
+                        />
+                    </x-filament::input.wrapper>
+
+                    @error('currentPassword')
+                        <p class="fi-fo-field-wrp-error-message">{{ $message }}</p>
+                    @enderror
+                </div>
+            @endif
+
             <x-filament::button type="submit">
                 {{ __('happenv-filament-user-profile::default.profile.passkeys.create') }}
             </x-filament::button>

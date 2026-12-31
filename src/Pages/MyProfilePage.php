@@ -4,6 +4,7 @@ namespace Happenv\FilamentUserProfile\Pages;
 
 use BackedEnum;
 use Filament\Auth\Pages\EditProfile as BasePage;
+use Filament\Schemas\Schema;
 use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Icons\Heroicon;
 use Happenv\FilamentUserProfile\UserProfilePlugin;
@@ -13,6 +14,24 @@ use Illuminate\Contracts\Support\Htmlable;
 class MyProfilePage extends BasePage
 {
     protected string $view = 'happenv-filament-user-profile::filament.pages.my-profile';
+
+    /**
+     * The page shows the plugin's sections, not Filament's own profile form. Without this
+     * the form would stay usable through `save()` although the page never renders it, also
+     * for sections the host removed or replaced.
+     */
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([]);
+    }
+
+    /**
+     * Empty for the same reason: it holds Filament's form and multi-factor management.
+     */
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([]);
+    }
 
     public static function getNavigationIcon(): string|BackedEnum|Htmlable|null
     {

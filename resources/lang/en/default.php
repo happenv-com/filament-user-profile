@@ -6,6 +6,7 @@ return [
         'heading' => 'Confirm password',
         'description' => 'Please confirm your password to complete this action.',
         'current_password' => 'Current password',
+        'throttled' => 'Too many attempts. Please try again in :seconds seconds.',
     ],
     'profile' => [
         'account' => 'Account',

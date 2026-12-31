@@ -12,6 +12,7 @@ use Filament\Notifications\Notification;
 use Filament\Schemas\Concerns\InteractsWithSchemas;
 use Filament\Schemas\Contracts\HasSchemas;
 use Happenv\FilamentUserProfile\Livewire\Concerns\ConfirmsPassword;
+use Happenv\FilamentUserProfile\Rules\CurrentPassword;
 use Illuminate\View\View;
 use Spatie\LaravelPasskeys\Livewire\PasskeysComponent;
 
@@ -76,7 +77,7 @@ final class Passkeys extends PasskeysComponent implements HasActions, HasSchemas
         }
 
         $this->validate(
-            ['currentPassword' => ['required', 'string', 'current_password:'.Filament::getAuthGuard()]],
+            ['currentPassword' => ['required', 'string', new CurrentPassword(Filament::getAuthGuard())]],
             attributes: ['currentPassword' => __('happenv-filament-user-profile::default.password_confirm.current_password')],
         );
     }

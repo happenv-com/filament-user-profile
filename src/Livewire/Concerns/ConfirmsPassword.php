@@ -4,6 +4,7 @@ namespace Happenv\FilamentUserProfile\Livewire\Concerns;
 
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
+use Happenv\FilamentUserProfile\Rules\CurrentPassword;
 
 /**
  * For sections that hand out a way to sign in. A passkey or an API token outlives the
@@ -27,7 +28,7 @@ trait ConfirmsPassword
             ->revealable()
             ->autocomplete('current-password')
             ->required()
-            ->currentPassword(guard: Filament::getAuthGuard())
+            ->rule(new CurrentPassword(Filament::getAuthGuard()))
             ->visible(fn (): bool => $this->mustConfirmPassword())
             ->dehydrated(false);
     }

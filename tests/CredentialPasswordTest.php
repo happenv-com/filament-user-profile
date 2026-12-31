@@ -10,6 +10,7 @@ use Happenv\FilamentUserProfile\Livewire\Concerns\ConfirmsPassword;
 use Happenv\FilamentUserProfile\Livewire\MyProfileComponent;
 use Happenv\FilamentUserProfile\Livewire\Passkeys;
 use Happenv\FilamentUserProfile\Livewire\SanctumTokens;
+use Happenv\FilamentUserProfile\Rules\CurrentPassword;
 use Happenv\FilamentUserProfile\UserProfilePlugin;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Auth\User;
@@ -75,6 +76,7 @@ function passkeyErrors(string $method, string $password): array
 
 beforeEach(function () {
     config()->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
+    config()->set('cache.default', 'array');
 
     Schema::create('credential_users', function (Blueprint $table) {
         $table->id();
@@ -111,6 +113,21 @@ it('confirms with the current password', function () {
         ->assertSet('confirmed', true);
 });
 
+it('limits the attempts to enter the current password', function () {
+    $section = Livewire::test(CredentialSection::class)
+        ->set('data.current_password', 'wrong-password');
+
+    foreach (range(1, CurrentPassword::MAX_ATTEMPTS) as $attempt) {
+        $section->call('submit')->assertHasErrors(['data.current_password']);
+    }
+
+    $section
+        ->set('data.current_password', 'correct-password')
+        ->call('submit')
+        ->assertHasErrors(['data.current_password'])
+        ->assertSet('confirmed', false);
+});
+
 it('does not ask a user who has no password', function () {
     $this->actingAs(CredentialUser::create(['password' => null]));
 
@@ -135,4 +152,12 @@ it('asks for the password in both steps of adding a passkey', function (string $
 
 it('goes on to the passkey itself with the right password', function () {
     expect(passkeyErrors('storePasskey', 'correct-password'))->toBe(['name']);
+})->skip(! class_exists(PasskeysComponent::class), 'spatie/laravel-passkeys is not installed.');
+
+it('limits the attempts to add a passkey', function () {
+    foreach (range(1, CurrentPassword::MAX_ATTEMPTS) as $attempt) {
+        expect(passkeyErrors('storePasskey', 'wrong-password'))->toBe(['currentPassword']);
+    }
+
+    expect(passkeyErrors('storePasskey', 'correct-password'))->toBe(['currentPassword']);
 })->skip(! class_exists(PasskeysComponent::class), 'spatie/laravel-passkeys is not installed.');

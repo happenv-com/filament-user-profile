@@ -6,7 +6,9 @@ use Filament\Facades\Filament;
 use Filament\Forms;
 use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Happenv\FilamentUserProfile\Rules\CurrentPassword;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
 
@@ -93,16 +95,21 @@ class PersonalInfo extends MyProfileComponent
 
     protected function getProfileFormSchema(): array
     {
+        // Added here rather than in getPersonalDataFormSchema(), so a section that
+        // overrides the list of personal fields still asks for the password.
+        $personalDataSchema = [
+            ...$this->getPersonalDataFormSchema(),
+            $this->getCurrentPasswordComponent(),
+        ];
+
         if (! $this->getPlugin()->hasAvatars()) {
-            return $this->getPersonalDataFormSchema();
+            return $personalDataSchema;
         }
 
         $groupFields = Group::make([
             ...$this->getAvatarGroupSchema(),
 
-            Group::make(
-                $this->getPersonalDataFormSchema(),
-            )->columnSpan(2),
+            Group::make($personalDataSchema)->columnSpan(2),
 
         ])->columnSpanFull()->columns(3);
 
@@ -127,7 +134,39 @@ class PersonalInfo extends MyProfileComponent
             ->required()
             ->email()
             ->unique($this->userClass, ignorable: $userModel)
+            ->live(onBlur: true)
             ->label(__('happenv-filament-user-profile::default.fields.email'));
+    }
+
+    /**
+     * Shown and required only when the e-mail is about to change. A password reset is
+     * sent to that address, so changing it is as sensitive as changing the password.
+     */
+    protected function getCurrentPasswordComponent(): Forms\Components\TextInput
+    {
+        return Forms\Components\TextInput::make('current_password')
+            ->label(__('happenv-filament-user-profile::default.password_confirm.current_password'))
+            ->password()
+            ->revealable()
+            ->autocomplete('current-password')
+            ->required()
+            ->rule(new CurrentPassword(Filament::getAuthGuard()))
+            ->visible(fn (Get $get): bool => $this->isEmailChanging($get('email')))
+            ->dehydrated(false);
+    }
+
+    protected function isEmailChanging(mixed $email): bool
+    {
+        return in_array('email', $this->getOnly(), true)
+            && filled($email)
+            && $email !== $this->user->getAttribute('email');
+    }
+
+    public function submit(): void
+    {
+        parent::submit();
+
+        unset($this->data['current_password']);
     }
 
     public function form(Schema $form): Schema

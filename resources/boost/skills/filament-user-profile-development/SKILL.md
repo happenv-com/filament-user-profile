@@ -145,7 +145,8 @@ final class Company extends MyProfileComponent
 
 What the base class gives you and expects:
 
-- `submit()` validates the form named `form`, keeps only the keys in `$only` (via `getOnly()`), calls `$this->user->update(...)`, sends a success notification and redirects to `getRedirectUrl()` when it returns a URL. Fields outside `$only` are validated but never saved.
+- `submit()` validates the form named `form`, keeps only the keys in `$only` (via `getOnly()`), saves them on `$this->user`, sends a success notification and redirects to `getRedirectUrl()` when it returns a URL. Fields outside `$only` are validated but never saved.
+- A changed `email` follows the panel, as on Filament's own profile page: with `->emailChangeVerification()` it is saved only after the link sent to the new address is opened; otherwise a `MustVerifyEmail` user becomes unverified, and with `->emailVerification()` gets a new link. A section that saves the e-mail outside `submit()` has to call `updateUser()` itself.
 - The columns in `$only` must be fillable on the user model, otherwise `update()` drops them silently.
 - Override `sendNotification()` for your own message (the default reuses the personal-info "saved" text), `getRedirectUrl()` to navigate after saving, or `submit()` entirely for anything that is not a plain update of the user (e.g. a related model).
 - `canView()` only decides **visibility**: the page calls it while building its section list (`getRegisteredMyProfileComponents()`). It is not checked when a mounted section re-renders or when `submit()` runs, so it is not an authorization boundary. Repeat the permission check in `mount()` and in `submit()` (or any other mutating action) when it matters. Compute it from the current user; never cache it per class (Octane workers serve many users).

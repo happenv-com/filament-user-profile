@@ -181,6 +181,8 @@ UserProfilePlugin::make()->avatars()->replaceProfileComponent('personal_info', P
 
 `PersonalInfo` hooks: `getNameComponent()`, `getEmailComponent()` (unique on the user's table, ignoring the current user), `getPersonalDataFormSchema()`, `getAvatarUploadComponent()`, `getAvatarGroupSchema()`.
 
+Changing the e-mail requires the current password: `getCurrentPasswordComponent()` adds the field after the personal fields and shows it only when the e-mail differs from the stored one. Overriding `getPersonalDataFormSchema()` keeps it. Users without a password (for example, SSO only) cannot change their e-mail there; override `getCurrentPasswordComponent()` if your app confirms the change in another way.
+
 ### Avatars
 
 `->avatars()` adds an avatar `FileUpload` bound to `avatar_url`, stored on the `public` disk in `avatars/`, and saves it with the rest. The host still has to:

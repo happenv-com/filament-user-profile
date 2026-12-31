@@ -5,6 +5,7 @@ namespace Happenv\FilamentUserProfile\Tests;
 use Filament\Facades\Filament;
 use Filament\Panel;
 use Happenv\FilamentUserProfile\Livewire\PersonalInfo;
+use Happenv\FilamentUserProfile\Rules\CurrentPassword;
 use Happenv\FilamentUserProfile\UserProfilePlugin;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Auth\User;
@@ -31,6 +32,7 @@ class PasswordedPersonalInfo extends PersonalInfo
 
 beforeEach(function () {
     config()->set('app.key', 'base64:'.base64_encode(str_repeat('a', 32)));
+    config()->set('cache.default', 'array');
 
     Schema::create('passworded_users', function (Blueprint $table) {
         $table->id();
@@ -87,4 +89,21 @@ it('does not ask for the password when the email stays the same', function () {
         ->assertHasNoErrors();
 
     expect($this->user->fresh()->name)->toBe('Janet');
+});
+
+it('limits the attempts to enter the current password', function () {
+    $section = Livewire::test(PasswordedPersonalInfo::class)
+        ->set('data.email', 'new@example.com')
+        ->set('data.current_password', 'wrong-password');
+
+    foreach (range(1, CurrentPassword::MAX_ATTEMPTS) as $attempt) {
+        $section->call('submit')->assertHasErrors(['data.current_password']);
+    }
+
+    $section
+        ->set('data.current_password', 'correct-password')
+        ->call('submit')
+        ->assertHasErrors(['data.current_password']);
+
+    expect($this->user->fresh()->email)->toBe('jane@example.com');
 });

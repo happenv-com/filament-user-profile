@@ -8,6 +8,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Happenv\FilamentUserProfile\Rules\CurrentPassword;
 use Illuminate\Database\Eloquent\Model;
 
 class PersonalInfo extends MyProfileComponent
@@ -147,7 +148,7 @@ class PersonalInfo extends MyProfileComponent
             ->revealable()
             ->autocomplete('current-password')
             ->required()
-            ->currentPassword(guard: Filament::getAuthGuard())
+            ->rule(new CurrentPassword(Filament::getAuthGuard()))
             ->visible(fn (Get $get): bool => $this->isEmailChanging($get('email')))
             ->dehydrated(false);
     }

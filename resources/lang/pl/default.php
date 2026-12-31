@@ -6,6 +6,7 @@ return [
         'heading' => 'Potwierdź hasło',
         'description' => 'Proszę potwierdzić swoje hasło, aby ukończyć tę akcję.',
         'current_password' => 'Aktualne hasło',
+        'throttled' => 'Zbyt wiele prób. Spróbuj ponownie za :seconds s.',
     ],
     'profile' => [
         'account' => 'Konto',

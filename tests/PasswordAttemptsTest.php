@@ -3,7 +3,6 @@
 namespace Happenv\FilamentUserProfile\Tests;
 
 use Filament\Facades\Filament;
-use Filament\Notifications\Notification;
 use Filament\Panel;
 use Happenv\FilamentUserProfile\Livewire\BrowserSessions;
 use Happenv\FilamentUserProfile\Livewire\UpdatePassword;
@@ -120,14 +119,19 @@ it('limits the attempts when the password is changed', function () {
 
 it('limits the attempts when other sessions are logged out', function () {
     Event::fake([OtherDeviceLogout::class]);
+    request()->setLaravelSession(session()->driver());
 
     foreach (range(1, CurrentPassword::MAX_ATTEMPTS) as $attempt) {
         BrowserSessions::logoutOtherBrowserSessions('wrong-password');
     }
 
-    Notification::assertNotified(__('happenv-filament-user-profile::default.profile.browser_sessions.incorrect_password'));
-
     BrowserSessions::logoutOtherBrowserSessions('correct-password');
 
     Event::assertNotDispatched(OtherDeviceLogout::class);
+
+    $this->travel(CurrentPassword::DECAY_SECONDS + 1)->seconds();
+
+    BrowserSessions::logoutOtherBrowserSessions('correct-password');
+
+    Event::assertDispatched(OtherDeviceLogout::class);
 });

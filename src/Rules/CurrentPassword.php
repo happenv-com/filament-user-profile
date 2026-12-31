@@ -38,7 +38,7 @@ class CurrentPassword implements ValidationRule
         $key = 'filament-user-profile:current-password:'.$user::class.':'.$user->getAuthIdentifier();
 
         // Counted before the password is checked, so parallel requests cannot all pass the limit.
-        if (RateLimiter::hit($key, self::DECAY_SECONDS) > self::MAX_ATTEMPTS) {
+        if (RateLimiter::increment($key, self::DECAY_SECONDS) > self::MAX_ATTEMPTS) {
             $fail(__('happenv-filament-user-profile::default.password_confirm.throttled', [
                 'seconds' => RateLimiter::availableIn($key),
             ]));

@@ -145,6 +145,7 @@ final class Company extends MyProfileComponent
 
 What the base class gives you and expects:
 
+- `$this->user` must be the signed-in user. Every Livewire update compares the two and answers 403 when they differ; keep any other model in a property of its own.
 - `submit()` validates the form named `form`, keeps only the keys in `$only` (via `getOnly()`), calls `$this->user->update(...)`, sends a success notification and redirects to `getRedirectUrl()` when it returns a URL. Fields outside `$only` are validated but never saved.
 - The columns in `$only` must be fillable on the user model, otherwise `update()` drops them silently.
 - Override `sendNotification()` for your own message (the default reuses the personal-info "saved" text), `getRedirectUrl()` to navigate after saving, or `submit()` entirely for anything that is not a plain update of the user (e.g. a related model).

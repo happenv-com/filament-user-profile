@@ -9,6 +9,7 @@ use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentView;
 use Happenv\FilamentUserProfile\Livewire\Concerns\ActsOnAuthenticatedUser;
+use Happenv\FilamentUserProfile\Livewire\Concerns\UpdatesUser;
 use Happenv\FilamentUserProfile\UserProfilePlugin;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Locked;
@@ -16,7 +17,7 @@ use Livewire\Component;
 
 abstract class MyProfileComponent extends Component implements HasActions, HasForms
 {
-    use ActsOnAuthenticatedUser, InteractsWithActions, InteractsWithForms;
+    use ActsOnAuthenticatedUser, InteractsWithActions, InteractsWithForms, UpdatesUser;
 
     protected string $view = 'happenv-filament-user-profile::livewire.edit-component';
 
@@ -82,7 +83,7 @@ abstract class MyProfileComponent extends Component implements HasActions, HasFo
 
         $data = collect($this->getForm('form')->getState())->only($this->getOnly())->all();
 
-        $userModel->update($data);
+        $this->updateUser($userModel, $data);
 
         $this->sendNotification();
 

@@ -64,6 +64,7 @@ Gotchas:
 
 - `sanctum_tokens` switches itself on as soon as Sanctum is in `composer.json`, for every user of the panel. If personal tokens are not a product decision, `removeProfileComponent('sanctum_tokens')`.
 - `passkeys` is spatie's implementation (spatie's table and relying party). With Filament's MFA passkeys (`happenv-com/filament-passkeys`, built on `laravel/passkeys`) do not install spatie/laravel-passkeys (the section then disappears by itself), or remove `passkeys` if spatie is installed for another reason: the passkey lives in the `two_factor_auth` section, and the spatie section would register keys the login never reads. Both packages use a `passkeys` table, so their migrations cannot both run.
+- Adding a passkey and creating an API token ask for the current password. Users without a password (passkeys or SSO only) are not asked.
 - `BrowserSessions` uses the application's default guard (`Auth::guard()`), not the panel's. On a panel with a different guard, check it before relying on it.
 - Removing a section only stops this plugin from listing, rendering and registering it. It does not unregister a Livewire name that something else registers: spatie/laravel-passkeys registers its own `passkeys` component regardless.
 

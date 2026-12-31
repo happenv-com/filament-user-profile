@@ -70,6 +70,16 @@ class PersonalInfo extends MyProfileComponent
         $fileUpload = FileUpload::make($this->avatarColumn)
             ->label(__('happenv-filament-user-profile::default.fields.avatar'))
             ->avatar()
+            // avatar() accepts image/*, which includes SVG. An SVG can carry scripts, and
+            // files on the public disk are served from the application's own origin.
+            ->acceptedFileTypes([
+                'image/jpeg',
+                'image/png',
+                'image/gif',
+                'image/webp',
+                'image/avif',
+                'image/bmp',
+            ])
             ->imagePreviewHeight('200px')
             ->imageAspectRatio('1:1')
             ->disk('public')

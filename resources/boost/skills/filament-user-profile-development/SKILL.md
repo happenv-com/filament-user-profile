@@ -183,7 +183,7 @@ UserProfilePlugin::make()->avatars()->replaceProfileComponent('personal_info', P
 
 ### Avatars
 
-`->avatars()` adds an avatar `FileUpload` bound to `avatar_url`, stored on the `public` disk in `avatars/`, and saves it with the rest. The host still has to:
+`->avatars()` adds an avatar `FileUpload` bound to `avatar_url`, stored on the `public` disk in `avatars/`, and saves it with the rest. It accepts JPEG, PNG, GIF, WebP, AVIF and BMP, not SVG, which can carry scripts. The host still has to:
 
 1. add a nullable `avatar_url` column and make it fillable;
 2. run `php artisan storage:link`;
